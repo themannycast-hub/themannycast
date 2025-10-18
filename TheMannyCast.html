@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Manny Cast: Satirical Broadcast</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Define the primary accent color */
+        :root {
+            --accent-blue: #1e40af; /* Tailwind blue-800 */
+            --bg-body-light: var(--accent-blue);
+            --bg-card-light: #FFFFFF;
+            --text-color-light: #1A202C;
+            --border-color-light: #1A202C;
+            --poll-bar-light: var(--accent-blue);
+        }
+
+        /* --- CURSOR CHANGES --- */
+        body {
+            cursor: default;
+        }
+        .main-container, .article-body, input[type="text"] {
+            cursor: text;
+        }
+        #theme-toggle, #section-nav a, .poll-options button, #generate-headline-button {
+            cursor: pointer;
+        }
+
+        /* --- LIGHT MODE (DEFAULT) STYLES --- */
+        body {
+            font-family: 'Special Elite', monospace;
+            background-color: var(--bg-body-light); 
+            color: #FFFFFF;
+        }
+        .main-container {
+            background-color: var(--bg-card-light);
+            color: var(--text-color-light);
+        }
+        .masthead h1, .masthead h2, .masthead span {
+            color: var(--text-color-light);
+        }
+        .masthead .accent-blue {
+            color: var(--accent-blue); 
+        }
+        .headline {
+            color: var(--text-color-light);
+        }
+        .article-body {
+            color: var(--text-color-light);
+        }
+        .poll-container {
+            background-color: var(--bg-card-light);
+            color: var(--text-color-light);
+            border-color: #e5e5e5;
+        }
+        .poll-options button {
+            background-color: var(--text-color-light) !important;
+            color: #FFFFFF !important;
+        }
+        .poll-results .bg-accent-blue-bar {
+            background-color: var(--poll-bar-light) !important;
+        }
+        #section-nav a {
+            color: var(--text-color-light);
+        }
+        #section-nav a:hover, #section-nav a.active {
+            color: #FFFFFF; 
+            background-color: var(--accent-blue); 
+        }
+        .section-divider {
+            border-top-color: var(--border-color-light);
+            border-bottom-color: var(--border-color-light);
+            background-color: #f7f7f7;
+        }
+        .section-divider h2 {
+            color: var(--text-color-light);
+        }
+        footer {
+            color: #FFFFFF;
+        }
+        
+        /* Ad rotator fade transition */
+        #rotating-ad-content {
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        /* --- DARK MODE STYLES --- */
+        .dark-mode {
+            /* General Theme Flip */
+            --accent-blue: #6366f1; /* Tailwind indigo-500, brighter blue */
+            --bg-body-dark: #1f2937; /* Tailwind gray-800 */
+            --bg-card-dark: #374151; /* Tailwind gray-700 */
+            --text-color-dark: #E5E7EB; /* Light gray text */
+            --border-color-dark: #9CA3AF; /* Light gray border */
+            --poll-bar-dark: var(--accent-blue);
+
+            background-color: var(--bg-body-dark); 
+            color: var(--text-color-dark);
+        }
+        .dark-mode .main-container {
+            background-color: var(--bg-card-dark);
+            color: var(--text-color-dark);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+        }
+        .dark-mode .masthead h1, .dark-mode .masthead h2, .dark-mode .masthead span, .dark-mode .headline {
+            color: var(--text-color-dark);
+        }
+        .dark-mode .masthead .accent-blue {
+            color: var(--accent-blue); 
+        }
+        .dark-mode .poll-options button {
+            background-color: var(--accent-blue) !important;
+            color: #FFFFFF !important;
+        }
+        .dark-mode .poll-results .bg-accent-blue-bar {
+            background-color: var(--poll-bar-dark) !important;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="main-app-container" class="main-container max-w-6xl mx-auto rounded-lg shadow-2xl p-4 md:p-8">
+
+        <!-- Masthead / Title Section --><header class="masthead border-b-4 border-black pb-4 mb-4">
+            <div class="text-base flex justify-between items-center mb-2">
+                <!-- DYNAMIC CLOCK & WEATHER WIDGET -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-4">
+                    <span id="dynamic-date-time" class="tracking-wider text-gray-700">Loading Date...</span>
+                    <!-- NEW WEATHER WIDGET -->
+                    <span id="weather-widget" class="flex items-center space-x-1 text-sm text-gray-700 italic border-l pl-2 border-gray-300">
+                        <span class="animate-spin text-xl">⏳</span>
+                        <span class="text-xs sm:text-sm">Fetching Local Weather...</span>
+                    </span>
+                </div>
+                
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle" class="flex items-center space-x-2 p-2 rounded-full transition duration-300 bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-black">
+                    <span id="theme-icon">💡</span>
+                    <span id="theme-text">Light Mode</span>
+                </button>
+            </div>
+            
+            <hr class="border-gray-400 mb-2"> 
+
+            <!-- Main Title Centered -->
+            <div class="title-container">
+                <h1 class="text-7xl md:text-9xl font-normal text-center leading-none py-2">
+                    <span class="accent-blue">The</span> Manny Cast
+                </h1>
+            </div>
+            
+            <hr class="border-gray-400 mt-2"> 
+
+            <h2 class="text-lg md:text-xl text-center mt-2 italic tracking-wide text-gray-800">
+                Unbelievable News
+            </h2>
+        </header>
+        
+        <!-- Section Navigation Menu -->
+        <nav id="section-nav" class="mt-4 flex flex-wrap justify-center border-t-2 border-b-2 border-black py-2 bg-gray-50 mb-8">
+            <a href="#" data-category="all" class="active text-sm uppercase mx-2 my-1 md:text-base">All Sections</a>
+            <a href="#" data-category="politics" class="text-sm uppercase mx-2 my-1 md:text-base">Politics</a>
+            <a href="#" data-category="national" class="text-sm uppercase mx-2 my-1 md:text-base">National</a>
+            <a href="#" data-category="sports" class="text-sm uppercase mx-2 my-1 md:text-base">Sports</a>
+            <a href="#" data-category="music-culture" class="text-sm uppercase mx-2 my-1 md:text-base">Music & Culture</a>
+            <a href="#" data-category="international" class="text-sm uppercase mx-2 my-1 md:text-base">International</a>
+        </nav>
+
+
+        <!-- Main Content Grid --><main class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+            <!-- Articles (3/4 width on desktop) -->
+            <section id="article-section" class="lg:col-span-3 border-r pr-6 border-gray-300">
+                
+                <!-- SECTION: POLITICS -->
+                <div class="section-divider" data-heading="politics">
+                    <h2>POLITICS</h2>
+                </div>
+
+                <!-- Featured Article 1 (EMOJI BILL) -->
+                <article class="article-item mb-8 pb-8 border-b border-gray-200" data-category="politics">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-2">Legislative Innovation</h3>
+                    <h1 class="headline text-4xl md:text-5xl leading-tight mb-4">
+                        Congress Passes Law Requiring All New Bills to Be Written Solely in Emoji
+                    </h1>
+                    <p class="text-xs text-gray-500 mb-4">
+                        By MAXIMUS STEELE, Legislative Lackey | Published 9:30 AM EDT
+                    </p>
+                    <div class="article-body columns-1 md:columns-2 gap-8">
+                        <p class="mb-4 first-letter:text-6xl first-letter:float-left first-letter:mr-2 first-letter:font-bold first-letter:text-current">
+                            In a stunning, and frankly confusing, display of bipartisan cooperation, Congress successfully passed the "Universal Pictogram Clarity Act," mandating that all future legislation must be drafted using only the 3,633 approved Unicode emojis. Proponents argue the move will eliminate confusing legal jargon and make complex laws accessible to every citizen, regardless of literacy or language.
+                        </p>
+                        <p class="mb-4">
+                            "The old system was arcane," stated Representative Jiggles (R-FL), holding up a three-page bill that consisted of nothing but a rocket, a stack of money, and a frowning face. "This new law clearly states that we are sending money 🚀💰 and we are very unhappy about it 😞. It couldn't be clearer."
+                        </p>
+                        <p class="mb-4">
+                            The first bill drafted under the new guidelines, titled "The Federal Budget," is currently 40,000 emojis long and contains five distinct interpretations, depending on whether the reader views the "grinning cat face" as sincere happiness or deep-seated existential dread. Legal scholars are bracing for a massive surge in lawsuits centered on the proper sequencing of the 'taco' 🌮 and 'police car' 🚔 emojis.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Politics Article 2 (Zoo Campaign) -->
+                <article class="article-item mb-8 pb-8 border-b border-gray-200" data-category="politics">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-2">Election Follies</h3>
+                    <h1 class="headline text-3xl md:text-4xl leading-snug mb-4">
+                        Campaign Candidate Mistakenly Campaigns Door-to-Door at Local Zoo, Promises Bananas and Better Enclosures
+                    </h1>
+                    <p class="text-xs text-gray-500 mb-4">
+                        By RITA 'RUSH' PRESS, Campaign Correspondent
+                    </p>
+                    <div class="article-body columns-1 md:columns-2 gap-8">
+                        <p class="mb-4">
+                            In a campaign error described by his own staff as "statistically unlikely," mayoral hopeful Bartholomew "Barty" Finklestein spent the better part of Tuesday attempting to woo voters at the City Zoo. Finklestein, aiming for the nearby Elm Street neighborhood, instead entered the primate house, shaking hands with bewildered chimps and delivering an impassioned five-minute speech to a very skeptical gorilla named Kong.
+                        </p>
+                        <p class="mb-4">
+                            "I heard your cries for better representation! For a safer, greener environment! For more potassium!" Finklestein shouted before realizing the voters were eating their brochures. His campaign manager later confirmed that Finklestein is now facing a formal restraining order from the baboon enclosure, and has inadvertently gained 100% of the Zookeepers' Union vote due to his promise to eliminate "the tyranny of the pellet dispenser."
+                        </p>
+                    </div>
+                </article>
+
+                <!-- SECTION: NATIONAL -->
+                <div class="section-divider" data-heading="national">
+                    <h2>NATIONAL</h2>
+                </div>
+
+                <!-- National Article 1 (Above Average Drivers) -->
+                <article class="article-item mb-8 pb-8 border-b border-gray-200" data-category="national">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-2">Societal Metrics</h3>
+                    <h1 class="headline text-4xl md:text-5xl leading-tight mb-4">
+                        New Study Finds 98% of People Think They Are Above Average Drivers
+                    </h1>
+                    <p class="text-xs text-gray-500 mb-4">
+                        By AGNES FINKELSTEIN, Chief Analyst | Published 6:00 AM EDT
+                    </p>
+                    <div class="article-body columns-1 md:columns-2 gap-8">
+                        <p class="mb-4 first-letter:text-6xl first-letter:float-left first-letter:mr-2 first-letter:font-bold first-letter:text-current">
+                            A groundbreaking, yet completely predictable, new study released by the Institute of Fictional Statistics (IFS) reveals a shocking statistical impossibility: nearly everyone surveyed believes their driving skills rank in the top percentile of the population. The study, which polled over 10,000 drivers, asked a simple binary question: "Are you a better-than-average driver?"
+                        </p>
+                        <p class="mb-4">
+                            The overwhelming 'Yes' response, clocking in at 98.4%, has left mathematicians scratching their heads, and insurance companies sighing heavily. "It's mathematically impossible," stated Dr. Elias Thorne, lead researcher for the IFS, from the safety of his underground bunker. "The average is, by definition, where most people cluster. Yet, we have created a statistical black hole where everyone is apparently a flawless automotive genius."
+                        </p>
+                        <p class="mb-4">
+                            Experts suggest this phenomenon is directly linked to the human brain's inability to register their own bad decisions, especially when cutting someone off to make a yellow light. When asked about their driving weaknesses, respondents universally cited "other drivers" and "the unexpected gravity pull of coffee spills."
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Banner Ad (Static) -->
+                <div class="mt-6 mb-8 p-4 text-center border-4 border-black bg-gray-50 text-current shadow-md rounded-md">
+                    <p class="text-xs font-semibold uppercase">Advertiser Supported Stupidity</p>
+                    <h4 class="text-3xl headline mt-2 mb-1 ad-headline">The "Idea Retention Hat"</h4>
+                    <p class="text-lg italic text-gray-800">Never lose a thought again! (Warning: May attract pigeons.)</p>
+                    <p class="text-xs mt-2 text-gray-500">Visit: UselessCorp.com/Hats</p>
+                </div>
+
+                <!-- National Article 2 (YouTube Rabbit Hole) -->
+                <article class="article-item mb-8 pb-8 border-b border-gray-200" data-category="national">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-2">Technology & Existential Dread</h3>
+                    <h1 class="headline text-3xl md:text-4xl leading-snug mb-4">
+                        Local Man Spends Entire Weekend Trying to Find the End of a YouTube Rabbit Hole
+                    </h1>
+                    <p class="text-xs text-gray-500 mb-4">
+                        By CHLOE 'CLICKBAIT' ZHANG, Digital Correspondent
+                    </p>
+                    <div class="article-body columns-1 md:columns-2 gap-8">
+                        <p class="mb-4">
+                            Mr. Gerald Denton, 42, of suburban Ohio, began his weekend with a simple query: "How to fix a leaky faucet." Forty-eight hours later, he emerged blinking into the sunlight, having traveled a digital path that included a 3-hour documentary on deep-sea basket weaving, a tutorial on making artisanal soap from potato skins, and a historical analysis of forgotten Lithuanian folk dance.
+                        </p>
+                        <p class="mb-4">
+                            "I saw things," Denton muttered, shielding his eyes. "Things no man should see, like the world's largest rubber band ball being constructed in time-lapse. I tried to go back to the faucet video, but the algorithm had me. It was a benevolent, personalized dictatorship of content." His faucet remains unfixed, but he now knows 17 methods for fermenting cabbage.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- SECTION: SPORTS -->
+                <div class="section-divider" data-heading="sports">
+                    <h2>SPORTS</h2>
+                </div>
+
+                <!-- NEW SPORTS ARTICLE -->
+                <article class="article-item mb-8 pb-8 border-b border-gray-200" data-category="sports">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-2">Low-Impact Violence</h3>
+                    <h1 class="headline text-4xl md:text-5xl leading-tight mb-4">
+                        Competitive Napping Set to Replace Curling in Next Winter Olympics
+                    </h1>
+                    <p class="text-xs text-gray-500 mb-4">
+                        By BRUTUS 'THE BENCH' WARREN, Athletic Correspondent
+                    </p>
+                    <div class="article-body columns-1 md:columns-2 gap-8">
+                        <p class="mb-4 first-letter:text-6xl first-letter:float-left first-letter:mr-2 first-letter:font-bold first-letter:text-current">
+                            In a move critics are calling "a bold embrace of societal exhaustion," the International Olympic Committee (IOC) has announced that Competitive Napping will become a medal event at the next Winter Games. Napping, which involves athletes achieving REM sleep as quickly as possible while being subjected to increasingly irritating noises (like popcorn chewing and passive-aggressive whistling), is expected to be a global sensation.
+                        </p>
+                        <p class="mb-4">
+                            The event replaces Curling, deemed "too energetic" for modern audiences. Judges will award points based on speed of slumber onset, quality of drool, and the complexity of the pre-nap sigh. Early favorite, Bjorn Sleeper from Norway, is known for his signature move, 'The Desk Faceplant', which guarantees unconsciousness in under 12 seconds.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- SECTION: MUSIC & CULTURE -->
+                <div class="section-divider" data-heading="music-culture">
+                    <h2>MUSIC & CULTURE</h2>
+                </div>
+
+                <!-- NEW MUSIC ARTICLE -->
+                <article class="article-item mb-8 pb-8 border-b border-gray-200" data-category="music-culture">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-2">Aural Annoyance</h3>
+                    <h1 class="headline text-4xl md:text-5xl leading-tight mb-4">
+                        Scientists Discover Song That Is Only One Chord and Still Gets Stuck In Your Head
+                    </h1>
+                    <p class="text-xs text-gray-500 mb-4">
+                        By MELODY HARMONY, Cultural Critic
+                    </p>
+                    <div class="article-body columns-1 md:columns-2 gap-8">
+                        <p class="mb-4 first-letter:text-6xl first-letter:float-left first-letter:mr-2 first-letter:font-bold first-letter:text-current">
+                            A team of audio neuroscientists at the University of Unnecessary Research has accidentally isolated a musical composition so minimalist it consists of only a single, sustained C major chord—yet possesses a psychological hook so potent it can occupy a listener's thoughts for days. The song, titled "C," is already dominating streaming charts, proving that maximum success requires minimum effort.
+                        </p>
+                        <p class="mb-4">
+                            "It's a marvel of reverse-engineering pop," said Dr. Finnigan Tuner. "It bypasses the melody center entirely and goes straight for the annoyance lobe. Once you hear it, your brain tries desperately to resolve the silence that follows, creating a phantom tune that is impossible to shake." Critics are calling it "The single greatest piece of musical trolling in modern history."
+                        </p>
+                    </div>
+                </article>
+
+                <!-- SECTION: INTERNATIONAL -->
+                <div class="section-divider" data-heading="international">
+                    <h2>INTERNATIONAL</h2>
+                </div>
+                
+                <!-- NEW INTERNATIONAL ARTICLE -->
+                <article class="article-item mb-8" data-category="international">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-2">Diplomatic Drama</h3>
+                    <h1 class="headline text-4xl md:text-5xl leading-tight mb-4">
+                        Nation of 'Blandistan' Threatens Global Peace with Aggressive Neutrality Stance
+                    </h1>
+                    <p class="text-xs text-gray-500 mb-4">
+                        By VICTORIA VAGUE, Global Affairs Analyst
+                    </p>
+                    <div class="article-body columns-1 md:columns-2 gap-8">
+                        <p class="mb-4 first-letter:text-6xl first-letter:float-left first-letter:mr-2 first-letter:font-bold first-letter:text-current">
+                            The small, previously ignored nation of Blandistan has sent shockwaves through the United Nations after declaring a policy of "Aggressive Neutrality," which involves threatening to not take a side in *any* global conflict. The move has paralyzed diplomatic efforts, as no country knows whether to be angry or completely indifferent.
+                        </p>
+                        <p class="mb-4">
+                            Blandistan's Foreign Minister, Mr. Generic Name, issued a statement promising to hold an emergency summit to discuss, but not actually decide on, the color of their new national flag, which is currently "a beige that is neither too warm nor too cool." Experts fear that Blandistan's commitment to irrelevance could destabilize international politics by making every other issue seem slightly more important by comparison.
+                        </p>
+                    </div>
+                </article>
+
+
+            </section>
+
+            <!-- Sidebar / Poll Widget (1/4 width on desktop) --><aside class="lg:col-span-1">
+                <div id="poll-widget" class="poll-container shadow-md">
+                    <h2 class="headline text-xl font-bold mb-4 border-b pb-2 border-gray-200">
+                        Daily Reader Poll: Crucial Issues
+                    </h2>
+                    <p class="text-sm italic mb-4 text-gray-700">Which of these achievements is the true measure of a successful life?</p>
+
+                    <!-- Poll options will be inserted here by JS --><div id="poll-options" class="space-y-3 mb-6">
+                        <p class="text-center italic text-gray-500">Loading poll options...</p>
+                    </div>
+
+                    <!-- Poll Results --><div id="poll-results" class="space-y-1 text-sm pt-4 border-t border-gray-200">
+                        <p class="font-bold mb-2">Current Results:</p>
+                        <p class="text-gray-500">Waiting for real-time data...</p>
+                    </div>
+                </div>
+
+                <!-- Ad Placeholder 1: Buy a Rock (Static) -->
+                <div class="mt-8 p-4 text-center bg-yellow-50 border-2 border-amber-600 rounded-lg text-sm text-amber-900 font-semibold shadow-md">
+                    <p>ADVERTISEMENT</p>
+                    <p class="text-2xl mt-2 headline">Buy a Rock.</p>
+                    <p>You already have everything else.</p>
+                </div>
+                
+                <!-- DYNAMIC AD ROTATOR -->
+                <div id="dynamic-ad-container" class="mt-4 p-4 text-center bg-gray-50 border-2 border-gray-400 rounded-lg text-sm text-current font-semibold shadow-md min-h-[150px] flex flex-col justify-center">
+                    <div id="rotating-ad-content" style="opacity: 1;"> 
+                        <p class="uppercase font-normal tracking-wider text-xs mb-1">Welcome Ad</p>
+                        <h4 class="text-2xl mt-2 mb-1 ad-headline headline text-gray-800">Initializing Satire...</h4>
+                        <p class="text-xs mt-1 italic text-gray-600">Please stand by for targeted nonsense.</p>
+                    </div>
+                </div>
+                
+                <!-- Quick Takes Section -->
+                <div class="mt-8 pt-4 p-4 bg-gray-100 rounded-lg shadow-md border-t-2 border-gray-400 text-current">
+                    <h3 class="headline text-lg font-bold mb-3 border-b border-gray-300 pb-2 text-accent-blue-title">
+                        Quick Takes
+                    </h3>
+                    <ul class="space-y-3 text-xs">
+                        <li>
+                            <span class="font-bold text-accent-blue-title">FINANCE:</span> Local squirrel accidentally creates new crypto currency after burying a handful of shiny acorns.
+                        </li>
+                        <li>
+                            <span class="font-bold text-accent-blue-title">WEATHER:</span> Experts warn that the 75°F sunny forecast is suspicious and advise against enjoying it.
+                        </li>
+                        <li>
+                            <span class="font-bold text-accent-blue-title">HEALTH:</span> Studies show the average person spends 40% of their life searching for a TV remote.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- LLM Feature: Absurd Headline Generator -->
+                <div class="mt-8 pt-4 p-4 bg-gray-100 rounded-lg shadow-md border-t-2 border-accent-blue text-current">
+                    <h3 class="headline text-lg font-bold mb-3 border-b border-gray-300 pb-2 text-accent-blue-title flex items-center">
+                        ✨ Absurd Headline Generator
+                    </h3>
+                    <p class="text-xs mb-3 text-gray-700">Enter any topic to get a brand new, 100% false article.</p>
+
+                    <input type="text" id="headline-topic-input" placeholder="e.g., Time Travel, Toasters, Seagulls" 
+                           class="w-full p-2 mb-3 border border-gray-300 rounded-md text-sm text-current focus:ring-accent-blue focus:border-accent-blue">
+
+                    <button id="generate-headline-button" 
+                            class="w-full px-3 py-2 text-white rounded-md transition duration-200 text-sm font-bold shadow-md flex items-center justify-center bg-blue-800 hover:bg-blue-700">
+                        Generate Fake News ✨
+                    </button>
+                    
+                    <div id="headline-loading" class="hidden mt-4 text-center">
+                        <div class="animate-spin inline-block w-6 h-6 border-4 border-accent-blue border-t-transparent rounded-full"></div>
+                        <p class="mt-2 text-xs">Writing pure fiction...</p>
+                    </div>
+
+                    <div id="headline-output" class="mt-4 text-xs italic text-gray-700 min-h-[50px]">
+                        <!-- Output will appear here -->
+                    </div>
+                </div>
+
+
+            </aside>
+
+        </main>
+
+        <!-- Footer --><footer class="mt-12 pt-6 border-t border-black text-center text-xs text-gray-500">
+            &copy; 2025 The Manny Cast. All rights reserved. Content is guaranteed 100% false.
+        </footer>
+
+    </div>
+
+    <script type="module">
+        // === Firebase Imports (REQUIRED for Persistence) ===
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        // IMPORT NOTE: Added 'collection' and 'increment' for the persistent poll feature
+        import { getFirestore, doc, setDoc, onSnapshot, collection, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // === Global Configuration & Firebase Setup ===
+        const apiKey = ""; 
+        const model = 'gemini-2.5-flash-preview-09-2025';
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db;
+        let auth;
+        let userId = 'loading'; 
+        let isAuthReady = false;
+        
+        // Custom Message Display function (instead of alert)
+        function displayMessage(message) {
+            let msgBox = document.getElementById('custom-message-box');
+            if (!msgBox) {
+                msgBox = document.createElement('div');
+                msgBox.id = 'custom-message-box';
+                msgBox.className = 'fixed top-4 right-4 z-50 p-4 bg-white text-black rounded-lg shadow-xl transition-opacity duration-300 opacity-0 border-2 border-black'; 
+                document.body.appendChild(msgBox);
+            }
+
+            msgBox.textContent = message;
+            msgBox.style.opacity = 1;
+            
+            setTimeout(() => {
+                msgBox.style.opacity = 0;
+            }, 3000);
+        }
+
+        // Utility for exponential backoff retry
+        async function exponentialBackoffFetch(url, options, maxRetries = 3) {
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) {
+                        return response;
+                    }
+                    if (response.status === 429) { 
+                        throw new Error("Rate limit exceeded. Retrying...");
+                    }
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                } catch (error) {
+                    if (attempt === maxRetries - 1) {
+                        console.error("Fetch failed after multiple retries:", error);
+                        throw new Error("Failed to connect to the generator. Please try again later.");
+                    }
+                    const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+        
+        // --- FIREBASE AND THEME LOGIC (mostly unchanged) ---
+
+        function getThemeDocRef(id) {
+            return doc(db, `artifacts/${appId}/users/${id}/preferences`, 'theme');
+        }
+
+        async function saveThemePreference(theme) {
+            if (!isAuthReady) return;
+            try {
+                const themeRef = getThemeDocRef(userId);
+                await setDoc(themeRef, { theme: theme, last_updated: new Date() }, { merge: true });
+            } catch (e) {
+                console.error("Error saving theme preference: ", e);
+            }
+        }
+
+        function applyTheme(theme) {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+            
+            if (theme === 'dark') {
+                body.classList.add('dark-mode');
+                themeIcon.textContent = '🌙'; 
+                themeText.textContent = 'Dark Mode';
+            } else {
+                body.classList.remove('dark-mode');
+                themeIcon.textContent = '☀️'; 
+                themeText.textContent = 'Light Mode';
+            }
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            saveThemePreference(newTheme);
+        }
+        
+        function loadThemePreference() {
+            if (!db || !userId) return;
+
+            const themeRef = getThemeDocRef(userId);
+
+            onSnapshot(themeRef, (doc) => {
+                if (doc.exists() && doc.data().theme) {
+                    applyTheme(doc.data().theme);
+                } else {
+                    applyTheme('light');
+                    if(isAuthReady) {
+                        saveThemePreference('light');
+                    }
+                }
+            }, (error) => {
+                console.error("Error listening to theme preference:", error);
+                applyTheme('light'); 
+            });
+        }
+
+
+        // === Feature 2.A: Dynamic Clock Logic (Unchanged) ===
+        function updateDynamicClock() {
+            const dateTimeEl = document.getElementById('dynamic-date-time');
+            if (dateTimeEl) {
+                const now = new Date();
+                const options = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric', 
+                    hour: '2-digit', 
+                    minute: '2-digit', 
+                    second: '2-digit', 
+                    hour12: true 
+                };
+                const formattedDate = now.toLocaleDateString('en-US', options);
+                dateTimeEl.textContent = formattedDate;
+            }
+        }
+        
+        // === Feature 2.B: Ad Rotator Logic (Unchanged) ===
+        
+        const satiricalAds = [
+            { 
+                headline: "Need Motivation?", 
+                body: "We sell the feeling you get when you nearly drop your phone, but catch it. Call us.", 
+                tag: "Inspirational Guidance", 
+                color: "text-red-700" 
+            },
+            { 
+                headline: "The 'Pause' Button", 
+                body: "Instantly delay any awkward conversation by exactly three minutes. (Sold out indefinitely.)", 
+                tag: "Digital Solutions", 
+                color: "text-blue-700" 
+            },
+            { 
+                headline: "Certified Pre-Owned Regret", 
+                body: "All the flavor of a poor life choice, with a 90-day maintenance warranty.", 
+                tag: "Life Coaching", 
+                color: "text-green-700" 
+            },
+            { 
+                headline: "Emergency Toast Kit", 
+                body: "When you need bread, toasted. Now. Contains two slices of day-old bread and a miniature fire starter.", 
+                tag: "CLASSIFIED: ODDITIES", 
+                color: "text-amber-700" 
+            }
+        ];
+
+        let currentAdIndex = 0;
+
+        function rotateAd() {
+            const adContentEl = document.getElementById('rotating-ad-content');
+            if (!adContentEl) return;
+
+            const ad = satiricalAds[currentAdIndex];
+
+            adContentEl.style.opacity = '0'; 
+
+            setTimeout(() => {
+                adContentEl.innerHTML = `
+                    <p class="uppercase font-normal tracking-wider text-xs mb-1">${ad.tag}</p>
+                    <h4 class="text-2xl mt-2 mb-1 ad-headline headline ${ad.color}">${ad.headline}</h4>
+                    <p class="text-xs mt-1 italic text-gray-600">${ad.body}</p>
+                `;
+                adContentEl.style.opacity = '1';
+            }, 500);
+
+            currentAdIndex = (currentAdIndex + 1) % satiricalAds.length;
+        }
+
+        function startAdRotator() {
+            rotateAd();
+            setInterval(rotateAd, 10000); 
+        }
+
+        // === Feature 3: Poll Logic (PERSISTENT) ===
+        
+        const pollOptions = [
+            { id: 'opt_0', text: "Achieving Inbox Zero for 7 consecutive days." },
+            { id: 'opt_1', text: "Remembering all your passwords without a manager." },
+            { id: 'opt_2', text: "Successfully assembling IKEA furniture without leftover pieces." },
+            { id: 'opt_3', text: "Finding matching socks on the first try, every day." }
+        ];
+
+        let pollResultsState = pollOptions.map(opt => ({ ...opt, votes: 0 }));
+        let hasUserVoted = false;
+        
+        const pollOptionsEl = document.getElementById('poll-options');
+        const pollResultsEl = document.getElementById('poll-results');
+
+        function getPollVotesDocRef(optionId) {
+            // Public path for shared vote counts
+            return doc(db, `artifacts/${appId}/public/data/poll_votes`, optionId);
+        }
+
+        function getUserPollHistoryRef(id) {
+            // Private path to track if a specific user has voted
+            return doc(db, `artifacts/${appId}/users/${id}/user_data`, 'daily_poll_history');
+        }
+        
+        function loadUserVoteStatus() {
+            if (!db || !userId) return;
+            const userVoteRef = getUserPollHistoryRef(userId);
+
+            onSnapshot(userVoteRef, (docSnap) => {
+                hasUserVoted = docSnap.exists() && docSnap.data().hasVoted === true;
+                // Re-render poll buttons/message based on vote status
+                renderPollOptions(); 
+            }, (error) => {
+                console.error("Error listening to user poll history:", error);
+            });
+        }
+
+        function listenToPollVotes() {
+            if (!db) return;
+            
+            // Listen to all documents in the public poll_votes collection
+            const pollRef = collection(db, `artifacts/${appId}/public/data/poll_votes`);
+
+            onSnapshot(pollRef, (snapshot) => {
+                // Initialize new results based on static poll options
+                const newResults = pollOptions.map(opt => ({ ...opt, votes: 0 }));
+
+                snapshot.forEach(docSnap => {
+                    // Find the corresponding poll option by matching the Firestore Doc ID to the option ID
+                    const index = pollOptions.findIndex(opt => opt.id === docSnap.id);
+                    if (index !== -1) {
+                        newResults[index].votes = docSnap.data().count || 0;
+                    }
+                });
+                
+                pollResultsState = newResults;
+                renderPollResults();
+            }, (error) => {
+                console.error("Error listening to poll votes:", error);
+                // Fallback to zero state if error occurs
+                pollResultsState = pollOptions.map(opt => ({ ...opt, votes: 0 }));
+                renderPollResults();
+            });
+        }
+
+        async function handleVote(event) {
+            if (!isAuthReady) {
+                displayMessage('Service not ready. Please wait for initialization.');
+                return;
+            }
+            if (hasUserVoted) {
+                displayMessage('You have already cast your vote! Results are updated in real-time.');
+                return;
+            }
+            
+            const optionId = event.currentTarget.dataset.id;
+
+            try {
+                // 1. Increment public vote count using Firestore's field value increment
+                const voteRef = getPollVotesDocRef(optionId);
+                await setDoc(voteRef, { count: increment(1) }, { merge: true });
+
+                // 2. Mark user as voted (private persistence)
+                const userVoteRef = getUserPollHistoryRef(userId);
+                await setDoc(userVoteRef, { hasVoted: true, votedOn: new Date() }, { merge: true });
+
+                // The UI will automatically update via the onSnapshot listeners
+                displayMessage('Vote recorded! Thank you for participating.');
+            } catch (e) {
+                console.error("Error recording vote: ", e);
+                displayMessage('ERROR: Failed to record your vote. Please check your connection.');
+            }
+        }
+        
+        function renderPollOptions() {
+            pollOptionsEl.innerHTML = '';
+            
+            if (!isAuthReady) {
+                 pollOptionsEl.innerHTML = '<p class="text-center italic text-gray-500">Connecting to poll service...</p>';
+                 return;
+            }
+            
+            if (hasUserVoted) {
+                pollOptionsEl.innerHTML = '<p class="text-center italic text-gray-500">Thank you for participating! See real-time results below.</p>';
+                return;
+            }
+
+            pollResultsState.forEach((option) => {
+                const button = document.createElement('button');
+                button.className = 'w-full px-3 py-2 bg-black text-white rounded-md transition duration-200 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50 text-left text-sm shadow-md';
+                button.innerHTML = `Vote: ${option.text}`;
+                button.dataset.id = option.id;
+                button.onclick = handleVote;
+                pollOptionsEl.appendChild(button);
+            });
+        }
+
+        function renderPollResults() {
+            const total = pollResultsState.reduce((sum, option) => sum + option.votes, 0);
+            pollResultsEl.innerHTML = '<p class="font-bold mb-2">Current Results:</p>';
+
+            if (total === 0) {
+                pollResultsEl.innerHTML += '<p class="text-gray-500">No votes recorded yet. Be the first!</p>';
+                return;
+            }
+
+            pollResultsState.forEach(option => {
+                const percentage = total > 0 ? ((option.votes / total) * 100).toFixed(1) : 0;
+
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'mb-2';
+                resultDiv.innerHTML = `
+                    <p class="text-xs flex justify-between">
+                        <span class="font-medium">${option.text}</span>
+                        <span>${percentage}% (${option.votes} votes)</span>
+                    </p>
+                    <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-accent-blue-bar transition-all duration-500" style="width: ${percentage}%;"></div>
+                    </div>
+                `;
+                pollResultsEl.appendChild(resultDiv);
+            });
+        }
+        
+        // === Feature 4: Local Weather Widget (NEW) ===
+        
+        const weatherWidgetEl = document.getElementById('weather-widget');
+
+        // Satirical weather data based on general geographic conditions
+        function fetchMockWeather(lat, lon) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    let city = "Unknown Location";
+                    let condition = "Clear Skies";
+                    let emoji = "☀️";
+                    let temp = "72°F";
+                    
+                    // Simple logic to mock weather based on latitude
+                    if (lat > 40) { // North of US/Europe
+                        city = "Northern Hemisphere";
+                        condition = "Overwhelmingly Cold";
+                        emoji = "❄️";
+                        temp = "34°F";
+                    } else if (lat < 20) { // Closer to Equator
+                        city = "Equatorial Zone";
+                        condition = "Sudden Humidity Attack";
+                        emoji = "🥵";
+                        temp = "91°F";
+                    } else {
+                        city = "Local Area";
+                        condition = "Partly Cloudy with a 40% chance of existential dread";
+                        emoji = "☁️";
+                        temp = "68°F";
+                    }
+
+                    resolve({ city, condition, emoji, temp });
+                }, 1500); // Simulate API loading time
+            });
+        }
+
+        function updateWeatherWidget() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        
+                        try {
+                            const weatherData = await fetchMockWeather(lat, lon);
+                            weatherWidgetEl.innerHTML = `
+                                <span class="font-bold">${weatherData.emoji} ${weatherData.temp}</span> 
+                                <span class="hidden sm:inline"> | ${weatherData.condition}</span>
+                            `;
+                        } catch (e) {
+                            console.error("Mock Weather Fetch Error:", e);
+                            weatherWidgetEl.innerHTML = '<span>📡 Offline Forecast</span>';
+                        }
+                    },
+                    (error) => {
+                        // Handle permission denied or inability to get location
+                        console.warn('Geolocation Error:', error.message);
+                        weatherWidgetEl.innerHTML = '<span>📡 Local Forecast Unavailable</span>';
+                    },
+                    { enableHighAccuracy: false, timeout: 5000, maximumAge: 0 }
+                );
+            } else {
+                weatherWidgetEl.innerHTML = '<span>📡 Geolocation Not Supported</span>';
+            }
+        }
+
+
+        // === Gemini-Powered Headline Generator Logic (Unchanged) ===
+        async function generateSatiricalHeadline() {
+            const topicInput = document.getElementById('headline-topic-input');
+            const outputDiv = document.getElementById('headline-output');
+            const loadingDiv = document.getElementById('headline-loading');
+            const topic = topicInput.value.trim();
+
+            if (!topic) {
+                displayMessage('Please enter a topic for your fake news!');
+                return;
+            }
+
+            outputDiv.innerHTML = '';
+            loadingDiv.classList.remove('hidden');
+            
+            const systemPrompt = `You are a satirical news writer for a newspaper called 'The Manny Cast'. Your style must be absurd, dry, and cynical. Your task is to generate **one** utterly false headline (on a single line) and a brief, funny one-paragraph summary (on the following lines) for the provided topic.
+
+**Format Constraint:** You MUST put the headline on the first line, followed immediately by the unique separator "---BODY---" on a new line, followed by the paragraph summary. Do not add any introductory or concluding text, and do not use markdown or HTML in the content itself.`;
+            
+            const userQuery = `Topic for a satirical article: ${topic}.`;
+            
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+            
+            try {
+                const response = await exponentialBackoffFetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                const generatedText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (generatedText) {
+                    const parts = generatedText.split('---BODY---');
+                    const headline = parts[0].trim();
+                    const summary = parts.length > 1 ? parts[1].trim() : "No summary provided by the editor.";
+
+                    outputDiv.innerHTML = `
+                        <p class="text-gray-500 mb-1">New Scoop:</p>
+                        <div class="p-3 border-l-4 border-amber-600 bg-gray-50 text-current shadow-inner">
+                            <h4 class="headline text-sm font-bold text-amber-900 mb-1">${headline}</h4>
+                            <p>${summary}</p>
+                        </div>
+                    `;
+
+                    topicInput.value = '';
+                    displayMessage(`Fake news generated for topic: ${topic}`);
+
+                } else {
+                    outputDiv.innerHTML = '<p class="text-red-600">The news robot seems to be taking a coffee break. Try again.</p>';
+                }
+                
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                outputDiv.innerHTML = '<p class="text-red-600">ERROR: Could not fetch new fake news. Check console for details.</p>';
+            } finally {
+                loadingDiv.classList.add('hidden');
+            }
+        }
+        
+        // --- Initialization ---
+        
+        function initializeFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        isAuthReady = true;
+                        loadThemePreference();
+                        // Start listening to persistent features after auth is ready
+                        loadUserVoteStatus(); 
+                        listenToPollVotes();
+                    } else if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        const anonUser = await signInAnonymously(auth);
+                        userId = anonUser.user.uid;
+                        isAuthReady = true;
+                        loadThemePreference();
+                        // Start listening to persistent features after auth is ready
+                        loadUserVoteStatus();
+                        listenToPollVotes();
+                    }
+                    
+                    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+                });
+
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                displayMessage('Error: Failed to connect to news persistence service.');
+            }
+        }
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+             // 0. Initialize Firebase and Authentication (Starts all persistence listeners)
+             initializeFirebase();
+             
+             // 1. Initialize Dynamic Clock
+             updateDynamicClock();
+             setInterval(updateDynamicClock, 1000);
+             
+             // 2. Initialize Weather Widget
+             updateWeatherWidget();
+             
+             // 3. Initialize Ad Rotator
+             startAdRotator();
+             
+             // 4. Initialize Headline Generator Event Listener
+             const generateButton = document.getElementById('generate-headline-button');
+             if (generateButton) {
+                 generateButton.addEventListener('click', generateSatiricalHeadline);
+             }
+             
+             // 5. Initialize Article Filter Event Listeners
+             const navLinks = document.querySelectorAll('#section-nav a');
+             navLinks.forEach(link => {
+                 link.addEventListener('click', (e) => {
+                     e.preventDefault();
+                     const category = link.dataset.category;
+                     filterArticles(category);
+                 });
+             });
+             
+             // Apply initial filter (default to 'all')
+             filterArticles('all'); 
+        });
+
+        // === Article Filtering Logic (Unchanged) ===
+
+        function filterArticles(category) {
+            const articles = document.querySelectorAll('.article-item');
+            const sectionDividers = document.querySelectorAll('.section-divider');
+            
+            articles.forEach(article => {
+                if (category === 'all' || article.dataset.category === category) {
+                    article.classList.remove('article-hidden');
+                } else {
+                    article.classList.add('article-hidden');
+                }
+            });
+
+            sectionDividers.forEach(divider => {
+                const dividerCategory = divider.dataset.heading;
+                
+                if (category !== 'all') {
+                    if (dividerCategory === category) {
+                         divider.classList.remove('article-hidden');
+                    } else {
+                        divider.classList.add('article-hidden');
+                    }
+                } else {
+                    divider.classList.remove('article-hidden');
+                }
+            });
+
+            const navLinks = document.querySelectorAll('#section-nav a');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.category === category) {
+                    link.classList.add('active');
+                }
+            });
+            
+            document.getElementById('article-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+
+    </script>
+</body>
+</html>
